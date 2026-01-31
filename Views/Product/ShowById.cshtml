@@ -1,0 +1,18 @@
+@model Product
+<div style="max-width:600px; margin:auto; text-align:center;">
+    <h1>@Model.ProductName</h1>
+    @if(!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <img 
+            src="~/images/@Model.ImageUrl" 
+            alt="@Model.ProductName" 
+            style="width:500px; height:300px; border-radius:10px; margin-bottom:20px;" 
+        />
+    }
+    <p><strong>Serial Number:</strong> @Model.Id</p>
+    <p><strong>Price:</strong> $@Model.ProductPrice</p>
+    <p><strong>Description:</strong> @Model.Description</p>
+    <a href="@Url.Action("ShowAll")" class="btn btn-success mt-3">
+        &larr; Back to All Products
+    </a>
+</div>
