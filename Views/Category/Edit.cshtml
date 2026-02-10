@@ -1,0 +1,14 @@
+@model Category
+
+<h2>Edit Category</h2>
+
+<form asp-action="EditSave" asp-controller="Category" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+    <div class="form-group">
+        <label asp-for="CategoryName"></label>
+        <input asp-for="CategoryName" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Update</button>
+</form>

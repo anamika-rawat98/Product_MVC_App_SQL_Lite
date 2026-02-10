@@ -1,1 +1,36 @@
-<h1>This is my Products</h1>
+@model List<Product>
+
+<h2>Products</h2>
+
+<a asp-action="Create" class="btn btn-primary">Create New Product</a>
+
+<table class="table">
+    <tr>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Actions</th>
+    </tr>
+
+@foreach (var item in Model)
+{
+    <tr>
+        <td>@item.ProductName</td>
+        <td>@item.ProductPrice</td>
+        <td>@item.Category?.CategoryName</td>
+        <td>@item.Description</td>
+        <td>
+            @if(!string.IsNullOrEmpty(item.ImageUrl))
+            {
+                <img src="~/images/@item.ImageUrl" alt="@item.ProductName" style="width:80px; height:60px; object-fit:cover; border-radius:5px;" />
+            }
+        </td>
+        <td>
+            <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+            <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+            <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+        </td>
+    </tr>
+}
+</table>

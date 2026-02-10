@@ -1,0 +1,14 @@
+@model Category
+
+<h2>Create Category</h2>
+
+<form method="post" asp-action="Save" asp-controller="Category">
+    @Html.AntiForgeryToken()
+    <div class="form-group">
+        <label asp-for="CategoryName"></label>
+        <input asp-for="CategoryName" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+</form>
+

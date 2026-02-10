@@ -1,0 +1,20 @@
+@model Product
+
+<h2>Product Details</h2>
+
+<p><strong>Name:</strong> @Model.ProductName</p>
+<p><strong>Price:</strong> $@Model.ProductPrice</p>
+<p><strong>Category:</strong> @Model.Category?.CategoryName</p>
+<p><strong>Description:</strong> @Model.Description</p>
+    @if(!string.IsNullOrEmpty(Model.ImageUrl))
+    {
+        <img 
+            src="~/images/@Model.ImageUrl" 
+            alt="@Model.ProductName" 
+            style="width:500px; height:300px; border-radius:10px; margin-bottom:20px;" 
+        />
+    }
+
+<br />
+
+<a asp-action="Index" class="btn btn-secondary mt-3">Back to Products</a>

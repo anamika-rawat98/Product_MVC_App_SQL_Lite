@@ -1,51 +1,124 @@
-using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Logging;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Assignment1_AnamikaRawat.Models;
+using Microsoft.Extensions.Logging;
+using System.Linq;
 
 namespace Assignment1_AnamikaRawat.Controllers
 {
     public class ProductController : Controller
     {
-        ProductBL productBL = new ProductBL();
-        private readonly ILogger<ProductController> _logger;
+        private readonly AppDbContext _context = new AppDbContext();
 
-        public ProductController(ILogger<ProductController> logger)
-        {
-            _logger = logger;
-        }
 
+        // GET: Product
         public IActionResult Index()
         {
-            return View("Index");
+            var products = _context.Products
+                .Include(p => p.Category)
+                .ToList();
+            return View(products);
         }
 
-       // Getting all products action
-        public IActionResult ShowAll()
+        // GET: Product/Create
+        [HttpGet]
+        public IActionResult Create()
         {
-            var products = productBL.GetAllProducts();
-            return View("ShowAll", products);
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "CategoryName");
+            return View();
         }
 
-        //Getting product by ID action
-        public IActionResult ShowById(int id)
+        // POST: Product/Create
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Save(Product product)
         {
-        var product = productBL.GetProductById(id);
-        if (product == null)
+            if(product.ProductName== null)
             {
-                return NotFound("Product not found");
+                return View("Create", product);
             }
-            return View("ShowById", product);
+                _context.Products.Add(product);
+                _context.SaveChanges();
+                TempData["Message"] = "Product created successfully!";  
+                return RedirectToAction("Index");
         }
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        // GET: Product/Edit/5
+        [HttpGet]
+        public IActionResult Edit(int id)
         {
-            return View("Error!");
+            var product = _context.Products.Find(id);
+            if (product == null) return NotFound();
+
+            ViewData["CategoryId"] = new SelectList(_context.Categories, "Id", "CategoryName", product.CategoryId);
+            return View(product);
+        }
+
+        // POST: Product/Edit
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult EditSave(Product productForm)
+        {
+            if (productForm.Id == 0) // Ensure we have a valid product Id
+            {
+                return RedirectToAction("Index");
+            }
+            // Find the product in the database
+            Product? dbProduct = _context.Products.FirstOrDefault(p => p.Id == productForm.Id);
+            if (dbProduct == null) return NotFound();
+
+            // Update the fields from the form
+            dbProduct.ProductName = productForm.ProductName;
+            dbProduct.ProductPrice = productForm.ProductPrice;
+            dbProduct.ImageUrl = productForm.ImageUrl;
+            dbProduct.Description = productForm.Description;
+            dbProduct.CategoryId = productForm.CategoryId;
+
+            // Save changes to the database
+            _context.SaveChanges();
+
+            // Optional: show a success message
+            TempData["Message"] = "Product updated successfully!";
+
+            return RedirectToAction("Index");
+        }
+
+        // GET: Product/Delete/5
+        [HttpGet]
+        public IActionResult Delete(int id)
+        {
+            var product = _context.Products
+                .Include(p => p.Category)
+                .FirstOrDefault(p => p.Id == id);
+
+            if (product == null) return NotFound();
+            return View(product);
+        }
+
+        // POST: Product/Delete/5
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public IActionResult DeleteConfirmed(int id)
+        {
+            var product = _context.Products.Find(id);
+            if (product != null)
+            {
+                _context.Products.Remove(product);
+                _context.SaveChanges();
+            }
+            return RedirectToAction("Index");
+        }
+
+        // GET: Product/Details/5
+        public IActionResult Details(int id)
+        {
+            var product = _context.Products
+                .Include(p => p.Category)
+                .FirstOrDefault(p => p.Id == id);
+
+            if (product == null) return NotFound();
+            return View(product);
         }
     }
 }
